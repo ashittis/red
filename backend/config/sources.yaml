@@ -1,0 +1,199 @@
+# RED Layer 1 — Ingestion source registry (created 2026-06-23).
+#
+# Config-driven so adding/disabling a source is a one-line edit, never a code change.
+# Each entry:
+#   id          unique slug (stable; used as IngestedArticle.source_id)
+#   name        human-readable outlet name
+#   category    tamil_media | english_media | social | manual_field
+#   source_type free Layer 1 provenance tag (NOT vocab.SOURCE_TYPES — that vocab is
+#               for Layer 0 ideology positions). News feeds -> "media".
+#   language    ta | en | mixed  (sets IngestedArticle.raw_language)
+#   rss_url     RSS/Atom feed URL, or null for non-RSS fetchers (social/manual)
+#   enabled     only enabled sources are pulled by --all
+#   notes       operational caveats (access tier, ToS, encoding, etc.)
+#
+# RSS-first by deliberate choice: feeds are far more stable than HTML scraping,
+# which breaks on every site redesign. Verify a feed URL is live before enabling.
+
+sources:
+  # ---------------- English media (enabled — easiest to verify) ----------------
+  - id: the_hindu_tn
+    name: "The Hindu — Tamil Nadu"
+    category: english_media
+    source_type: media
+    language: en
+    rss_url: "https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss"
+    enabled: true
+    notes: "Chennai-edition TN politics. Reliable Atom/RSS."
+
+  - id: nie_tn
+    name: "The New Indian Express — Tamil Nadu"
+    category: english_media
+    source_type: media
+    language: en
+    rss_url: "https://www.newindianexpress.com/states/tamil-nadu/rss"
+    enabled: false
+    notes: "Enable after confirming the feed URL is current."
+
+  # ---------------- Tamil media (primary — Tamil-first product) ----------------
+  - id: hindu_tamil
+    name: "The Hindu Tamil (Hindu Tamil Thisai)"
+    category: tamil_media
+    source_type: media
+    language: ta
+    rss_url: "https://www.hindutamil.in/feed"
+    enabled: true
+    notes: "Tamil edition of The Hindu. Feed verified live 2026-06-23 (Tamil renders clean)."
+
+  - id: bbc_tamil
+    name: "BBC Tamil"
+    category: tamil_media
+    source_type: media
+    language: ta
+    rss_url: "https://feeds.bbci.co.uk/tamil/rss.xml"
+    enabled: true
+    notes: "Known-good Tamil fallback (per CURRENT_STATUS.md). Adds volume while dinamani/dinamalar feeds stay broken."
+
+  - id: dinamani
+    name: "Dinamani"
+    category: tamil_media
+    source_type: media
+    language: ta
+    rss_url: "https://www.dinamani.com/rss/latest-news.xml"
+    enabled: false
+    notes: >
+      Tamil daily. Feed currently serves malformed XML (feedparser: 'not well-formed
+      invalid token') — disabled until a clean feed URL is confirmed. Fetcher degrades
+      to 0 items + logged error, so re-enabling is safe to retry.
+
+  - id: dinamalar
+    name: "Dinamalar"
+    category: tamil_media
+    source_type: media
+    language: ta
+    rss_url: "https://rss.dinamalar.com/?cat=1"
+    enabled: false
+    notes: "High-volume Tamil daily. Enable after feed verification."
+
+  - id: vikatan
+    name: "Vikatan (politics)"
+    category: tamil_media
+    source_type: media
+    language: ta
+    rss_url: null
+    enabled: false
+    notes: "No stable public RSS confirmed; may need section scraping. Deferred."
+
+  - id: murasoli
+    name: "Murasoli (news desk)"
+    category: tamil_media
+    source_type: media
+    language: ta
+    rss_url: null
+    enabled: false
+    notes: >
+      DMK party paper as a CURRENT-EVENTS source — distinct from Layer 0's use of
+      Murasoli as a historical ideology source. Direct/feed access TBD. Deferred.
+
+  # ---------------- Social (deferred this phase — interface stubbed) ----------------
+  - id: twitter_x
+    name: "Twitter / X"
+    category: social
+    source_type: social
+    language: mixed
+    rss_url: null
+    enabled: false
+    notes: >
+      DEFERRED. Needs the official X API (paid tier); unofficial scraping is fragile
+      and a ToS risk. Settle access tier/cost before enabling. Handled by fetchers/social.py.
+
+  - id: ktv_youtube
+    name: "Kalaignar TV (YouTube)"
+    category: social
+    source_type: social
+    language: ta
+    rss_url: null
+    enabled: false
+    notes: >
+      DEFERRED. Needs the YouTube Data API (key + quota) for titles/descriptions/comments.
+      Enable in a later phase. Handled by fetchers/social.py.
+
+  # ---------------- Manual / field intel (enabled — analyst input) ----------------
+  - id: manual_field
+    name: "Analyst field intel"
+    category: manual_field
+    source_type: field_report
+    language: mixed
+    rss_url: null
+    enabled: true
+    notes: >
+      No network. Reads structured analyst submissions (JSON) so the full pipeline
+      (dedup -> translate -> enrich) can be validated on controlled input.
+      Handled by fetchers/manual_intel.py.
+
+# ============================================================================
+# Layer 4 — Social Intelligence registry (added 2026-06-24). SEPARATE top-level
+# key so Layer 1's loader (which reads only `sources:`) is untouched. Layer 4 owns
+# these via layer4_social/sources.py. The disabled `twitter_x` / `ktv_youtube`
+# stubs under `sources:` above are Layer 1's no-op placeholders — superseded here.
+#
+# Each entry:
+#   id        unique slug (stable; provenance on SocialPost.source_name)
+#   name      human-readable
+#   platform  youtube | x | reddit   -> sets SocialPost.source_type
+#   language  ta | en | mixed
+#   enabled   only enabled sources are pulled by run_social.py
+#   notes     access tier / cost / ToS — the spend decision lives in the repo
+# Platform-specific keys (channel_id / subreddit / queries / monthly_read_ceiling)
+# are read by the matching fetcher.
+#
+# ACCESS DECISIONS (this phase, the quota-independent data-acquisition slice):
+#   - YouTube: enabled. YouTube Data API v3. Default free quota 10,000 units/day
+#     (commentThreads.list = 1 unit/call; videos.list = 1 unit) — RE-VERIFY current
+#     limits at build time. Needs YOUTUBE_API_KEY in backend/.env.
+#   - X / Twitter: enabled, OFFICIAL PAY-PER-USE (~$0.005 per read; ~$250/mo at
+#     50k reads). Hard monthly read ceiling enforced by x_fetcher's circuit-breaker
+#     (layer4.x.monthly_read_ceiling in settings.yaml) so a bug cannot run up a bill.
+#     Needs X_BEARER_TOKEN in backend/.env. Verify your planned read volume × $0.005
+#     against budget before raising the ceiling off its low test value.
+#   - Reddit: enabled. PRAW, read-only r/tamilnadu; comparatively cheap. Needs
+#     REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET / REDDIT_USER_AGENT in backend/.env.
+#     Confirm Reddit API ToS for political-research use at build time.
+# ============================================================================
+social_sources:
+  - id: ktv_youtube
+    name: "Kalaignar TV (YouTube)"
+    platform: youtube
+    language: ta
+    enabled: true
+    channel_id: "UCAOtE1V7Ots4DjM8JLlrYgg"   # VERIFY before first real fetch
+    notes: >
+      DMK-aligned channel. Pull recent video metadata + top-level comments via the
+      YouTube Data API. Comment-level Tamil sentiment is the Layer 4 extension of
+      Layer 1's video-content use of this channel.
+
+  - id: twitter_x
+    name: "Twitter / X — DMK + leaders + topics"
+    platform: x
+    language: mixed
+    enabled: true
+    queries:                                   # OR-joined recent-search terms
+      - "DMK"
+      - "Stalin"
+      - "TVK Vijay"
+      - "AIADMK"
+    notes: >
+      OFFICIAL pay-per-use reads (~$0.005/read). Read-only sentiment monitoring, no
+      posting. Cumulative reads/billing-month are tracked in social.db and the fetcher
+      REFUSES to fetch once layer4.x.monthly_read_ceiling is hit (circuit-breaker).
+      Start the ceiling low, verify it halts, then raise to the budgeted figure.
+
+  - id: reddit_tamilnadu
+    name: "r/tamilnadu (Reddit)"
+    platform: reddit
+    language: mixed
+    enabled: true
+    subreddit: "tamilnadu"
+    notes: >
+      PRAW read-only. New submissions + their comments. Lower political-signal density
+      than X/YouTube but cheap and stable; good cross-check on emerging narratives.

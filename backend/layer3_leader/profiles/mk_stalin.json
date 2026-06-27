@@ -1,0 +1,52 @@
+{
+  "leader_id": "mk_stalin",
+  "name": "M. K. Stalin",
+  "role": "Leader of the Opposition, Tamil Nadu Legislative Assembly; DMK President",
+  "constituency": "Kolathur",
+  "assembly_segment": "Chennai North",
+  "communication_style": {
+    "tone": "statesmanlike, measured, invokes Dravidian legacy and Kalaignar; firm but not shrill in opposition",
+    "language_mix": "Tamil primary; English for formal governance critique",
+    "signature_phrases": [
+      "தமிழ்நாட்டின் சுயமரியாதை",
+      "திராவிட மாதிரி",
+      "ஒன்றிணைவோம் வா"
+    ],
+    "avoids": [
+      "personal attacks on Vijay's film career",
+      "anti-North-Indian framing",
+      "religious appeals"
+    ]
+  },
+  "focus_areas": [
+    "holding the TVK government accountable on governance delivery",
+    "defending the Dravidian model record",
+    "state autonomy against Union overreach",
+    "rebuilding the DMK cadre toward the next election"
+  ],
+  "constituency_issues": [
+    "Kolathur infrastructure",
+    "Chennai urban flooding",
+    "metro connectivity"
+  ],
+  "policy_areas": [
+    "federalism",
+    "social_justice",
+    "education",
+    "centre_state_relations",
+    "language_policy",
+    "social_welfare"
+  ],
+  "topics": [
+    "state_autonomy",
+    "social_justice",
+    "education_policy",
+    "language_policy",
+    "social_welfare"
+  ],
+  "approval_indicators": {
+    "note": "highest statewide recognition among DMK leaders; opposition-leader bully pulpit"
+  },
+  "recent_speeches": [],
+  "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/The_Chief_Minister_of_Tamil_Nadu%2C_Thiru_MK_Stalin.jpg/330px-The_Chief_Minister_of_Tamil_Nadu%2C_Thiru_MK_Stalin.jpg"
+}

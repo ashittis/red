@@ -1,0 +1,27 @@
+{
+  "total_positions_embedded": 11913,
+  "by_tier": {
+    "A": 7352,
+    "B": 1936,
+    "C": 2625
+  },
+  "by_source_type": {
+    "manifesto": 3897,
+    "speech": 1936,
+    "policy_doc": 3455,
+    "foundational_ideology": 2625
+  },
+  "mandatory_books": {
+    "Periyar: Collected Works": true,
+    "Periyar: Ilaignarkalukku Varalaru": true,
+    "Anna: Meladhikari": true,
+    "Anna: Annapazhaippu": true,
+    "Anna: Nilaiyum Ninaippum": true,
+    "Anna: Thirumanam (TVA_0005474)": true,
+    "Kalaignar: Nenjukku Needhi P1": true,
+    "Kalaignar: Nenjukku Needhi P2": true,
+    "Kalaignar: Kuraloviyam": true
+  },
+  "quarantined_noise_files": 24,
+  "collection_count": 11913
+}

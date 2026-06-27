@@ -1,0 +1,13 @@
+{
+  "run_at": "2026-06-25T10:10:20.238058+00:00",
+  "counts": {
+    "fetched": 0,
+    "skipped_seen": 0,
+    "stored": 0,
+    "failed": 0,
+    "snapshots": 0,
+    "narratives": 0
+  },
+  "source_types": [],
+  "source_names": []
+}

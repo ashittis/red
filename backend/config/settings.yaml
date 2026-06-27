@@ -1,0 +1,254 @@
+# RED Layer 0 — Ideology Engine config (single source of truth for models + paths).
+#
+# Created: 2026-06-22.
+# WARNING: Model lineups shift every few months. If this file is read more than
+# ~3 months after the created date, RE-VERIFY every model name below against the
+# provider's current docs before running anything — deprecated names fail silently
+# or error. The names here were the user-confirmed active models at creation.
+
+extraction:
+  # Gemini via Vertex — large context handles long Tamil PDFs in one pass.
+  # gemini-1.5-* are RETIRED on Vertex (confirmed 2026-06-22 smoke test).
+  # 2.5 are thinking models: reasoning tokens count against max_output_tokens,
+  # so keep the budget generous to avoid truncated/empty JSON.
+  model: "gemini-2.5-flash"        # bulk extraction + OCR — fast & cheap at corpus scale
+  fallback_model: "gemini-2.5-pro"    # escalate for ambiguous/hard docs or re-checks
+  temperature: 0.1
+  max_output_tokens: 32768   # 2.5 thinking tokens count against this; keep generous
+  # Chunked extraction: long docs are split into overlapping chunks so the model
+  # extracts thoroughly (a single huge pass tends to under-extract). Positions are
+  # deduped by deterministic id across the overlap. Smaller chunks => fewer
+  # positions per response => less risk of truncating the JSON output.
+  chunk_chars: 6000
+  chunk_overlap_chars: 600
+  request_timeout_ms: 90000   # hard per-call timeout; some Gemini calls hang
+  chunk_retries: 1            # retry a failed/hung chunk before skipping it
+
+validation:
+  # GPT-4o — the alignment judge.
+  model: "gpt-4o"
+  # Auto-fallback when the judge's primary model fails (e.g. OpenAI 429): the verdict
+  # is produced by Gemini instead, and verdict['judge_model'] records which model ran.
+  # Retrieval degrades separately — if the OpenAI embedding for the English collection
+  # fails, ideology_check falls back to the LOCAL e5 multilingual collection only.
+  fallback_model: "gemini-2.5-flash"
+  temperature: 0.0
+  max_retrieved_positions: 5
+
+embeddings:
+  english:
+    provider: "openai"
+    model: "text-embedding-3-small"
+    dimensions: 1536
+  multilingual:
+    provider: "sentence-transformers"
+    model: "intfloat/multilingual-e5-large-instruct"
+    # E5 requires literal "query: " / "passage: " prefixes — handled in code.
+
+vector_store:
+  provider: "chromadb"
+  persist_path: "chroma_db"
+  collection_english: "positions_en"
+  collection_multilingual: "positions_multi"
+  distance: "cosine"
+
+paths:
+  raw: "data/raw"
+  extracted: "data/extracted"
+  manifest: "data/manifest/manifest.json"
+  topics: "config/topics.yaml"
+
+ideology_version: "DMK_v2026_1"
+
+# Build-order priority (PHASE0 tiering by recency) crossed with the
+# deep-research authority tiers (A-D). source_authority drives retrieval weighting.
+corpus_priority:
+  tier_1:        # build/extract first — enough to start Phase 0
+    - manifestos          # DMK 2021/2024 (+2026) manifestos
+    - speeches            # M.K. Stalin CM speeches 2021-present
+  tier_2:
+    - resolutions         # General Council / State Conference resolutions
+    - policy_docs         # NEET / education / language / federalism papers
+    - press_releases      # TN DIPR scheme announcements
+  tier_3:
+    - founders            # Periyar / Annadurai / Kalaignar writings + speeches
+    - assembly            # historical TNLA debates
+  tier_4:
+    - literature          # Nenjukku Needhi, Kuraloviyam, novels/essays
+    - murasoli            # party paper archives
+    - archives            # RMRL pamphlets/magazines
+    - media               # news (corroboration only)
+
+# Authority weight per deep-research Tier A-D (multiplied into retrieval score).
+# Also drives default `strength` at extraction time.
+source_authority:
+  manifesto: 1.0
+  resolution: 1.0
+  policy_doc: 1.0
+  press_release: 0.9
+  assembly_record: 0.8
+  speech: 0.8
+  leadership_archive: 0.8
+  party_publication: 0.7
+  foundational_ideology: 0.6
+  archive: 0.6
+  academic_reference: 0.5
+  literature: 0.3
+  media: 0.3
+
+# Tier -> default strength mapping (deep-research "Strength Threshold" rule).
+tier_strength:
+  A: "core"       # manifestos, resolutions, policy docs
+  B: "stated"     # speeches, press releases, assembly, leadership archive
+  C: "implied"    # founders / foundational ideology
+  D: "implied"    # literature / media
+
+# ----------------------------------------------------------------------------
+# Layer 1 — Ingestion Engine (added 2026-06-23). Additive only; nothing above
+# this block is owned by Layer 1. Source registry lives in config/sources.yaml.
+# Same reliability discipline as extraction: hard per-call timeout + per-item
+# retry + skip-on-fail. Re-verify model names if read >3 months after creation.
+# ----------------------------------------------------------------------------
+layer1:
+  translation:
+    model: "gemini-2.5-flash"     # Tamil -> English; near-deterministic
+    temperature: 0.0
+    max_output_tokens: 8192
+    request_timeout_ms: 90000     # hard per-call timeout; some Gemini calls hang
+    retries: 1
+  enrichment:
+    model: "gemini-2.5-flash"     # DMK-aware tagging pass
+    temperature: 0.1
+    max_output_tokens: 4096
+    request_timeout_ms: 90000
+    retries: 1
+    chunk_chars: 12000            # truncate overlong article bodies before the call
+    dmk_relevance_threshold: 0.5  # below this -> filtered out, not passed downstream (tune)
+  dedup:
+    similarity_threshold: 0.88    # cosine; same story across outlets clusters above this
+    window_hours: 48             # only compare items published within this window
+  fetch:
+    user_agent: "RED-Layer1-Ingestion/0.1 (+political-research)"
+    request_timeout_s: 30
+    max_items_per_feed: 25
+  store:
+    db_path: "data/ingested/ingested.db"
+    manifest_dir: "data/ingested/manifest"
+
+# ----------------------------------------------------------------------------
+# Layer 2 — Narrative Engine (added 2026-06-23). Additive only. Reads Layer 1's
+# ready articles, clusters them into events, and generates a DMK-framed 3-part
+# brief whose recommended frame is re-validated through Layer 0's ideology_check.
+# NOTE: post-2026 TN reality — DMK is in OPPOSITION; TVK (Vijay) governs. The
+# system prompt in layer2_narrative/prompts.py encodes this.
+# ----------------------------------------------------------------------------
+layer2:
+  generation:
+    model: "gpt-4o"               # roadmap's designated generation model
+    # Auto-fallback when the primary fails (e.g. OpenAI 429 insufficient_quota):
+    # the brief is generated by Gemini instead, and generation_model records which
+    # model actually ran. Set to null to disable fallback (hard-fail on quota).
+    fallback_model: "gemini-2.5-flash"
+    temperature: 0.3
+    max_output_tokens: 4096
+    request_timeout_s: 90         # hard per-call timeout (OpenAI SDK)
+    request_timeout_ms: 90000     # hard per-call timeout (Gemini fallback, ms)
+    retries: 1
+  cluster:
+    window_hours: 72              # articles within this span can share one event
+    top_k_articles: 5             # max members fed into a single brief
+  significance:
+    require_high_salience: false  # if true, only salience=='high' events qualify
+    min_relevance: 0.6            # else event qualifies if agg_relevance >= this
+  store:
+    db_path: "data/narratives/narratives.db"
+    manifest_dir: "data/narratives/manifest"
+
+# ----------------------------------------------------------------------------
+# Layer 3 — Leader Engine (added 2026-06-23). Additive only. Reads Layer 2's
+# VALIDATED briefs, routes each to the matching leader profile(s), and generates
+# a per-leader output bundle (positioning + Tamil speech + bilingual talking
+# points + "what not to say") whose outward-facing speech is re-validated through
+# Layer 0's ideology_check. Same post-2026 reality as Layer 2: DMK is in
+# OPPOSITION, TVK (Vijay) governs. Profiles + the system prompt encode this.
+# ----------------------------------------------------------------------------
+layer3:
+  generation:
+    model: "gpt-4o"               # roadmap's designated generation model (Tamil-capable)
+    # Auto-fallback on primary failure (e.g. OpenAI quota). Gemini 2.5-flash is
+    # Tamil-capable; if speech quality on the fallback is weak, raise to gemini-2.5-pro.
+    # generation_model on the stored LeaderBrief records which model actually ran.
+    fallback_model: "gemini-2.5-flash"
+    temperature: 0.4              # a touch warmer than L2 — speech needs some life
+    max_output_tokens: 4096
+    request_timeout_s: 90         # hard per-call timeout (OpenAI SDK)
+    request_timeout_ms: 90000     # hard per-call timeout (Gemini fallback, ms)
+    retries: 1
+  speech:
+    target_words: 300             # Tamil speech draft target length
+    n_talking_points: 5           # bilingual talking points to emit
+    n_what_not_to_say: 2          # "what not to say" lines to emit
+  routing:
+    min_overlap: 1                # a profile matches a brief if shared tags >= this
+  profiles:
+    dir: "layer3_leader/profiles"
+  store:
+    db_path: "data/leaders/leader_briefs.db"
+    manifest_dir: "data/leaders/manifest"
+
+# ----------------------------------------------------------------------------
+# Layer 4 — Social Intelligence (added 2026-06-24). Additive only. THIS PHASE is
+# the quota-independent data-acquisition slice: fetch social posts (YouTube/X/Reddit)
+# -> store -> manifest. The model-heavy stages (two-pass sentiment, spike detection,
+# the get_social_context feedback path) are DEFERRED until the OpenAI quota is
+# restored and Layers 1-3 are verified at real volume; their config is stubbed below
+# but unused until then. Source registry lives in config/sources.yaml (social_sources).
+# ----------------------------------------------------------------------------
+layer4:
+  fetch:
+    user_agent: "RED-Layer4-Social/0.1 (+political-research)"
+    request_timeout_s: 30
+    max_items_per_source: 50      # cap posts pulled per source per run
+    youtube_max_videos: 10        # recent videos to scan per channel
+    youtube_max_comments: 50      # top-level comments per video
+    reddit_max_submissions: 25    # recent submissions per subreddit
+    reddit_max_comments: 25       # top comments per submission
+  x:
+    # Circuit-breaker: cumulative reads/billing-month are tracked in social.db and the
+    # X fetcher refuses to fetch once this ceiling is hit. ~$0.005/read => this ceiling
+    # caps spend at ~ceiling * $0.005/month. Start LOW, confirm it halts, then raise.
+    monthly_read_ceiling: 5000
+    max_results_per_query: 100    # X recent-search page size (counts toward reads)
+  sentiment:                      # DEFERRED — pass-2 classify is OpenAI-quota blocked
+    translate_model: "gemini-2.5-flash"   # pass 1: reuses layer1.translation path
+    classify_model: "gpt-4o"              # pass 2: switch on once quota restored
+    classify_fallback_model: "gemini-2.5-flash"  # if GPT stays blocked (matches enrich.py)
+    temperature: 0.0
+    window_hours: 24              # aggregate posts into snapshots over this span
+  spike:                          # DEFERRED — needs snapshots to exist first
+    baseline_window_days: 7
+    volume_multiplier: 2.5        # flag a topic spiking above baseline * this (tunable)
+  store:
+    db_path: "data/social/social.db"
+    manifest_dir: "data/social/manifest"
+
+# ----------------------------------------------------------------------------
+# Layer 5 — Human-in-the-loop Drafting Copilot (added 2026-06-26). Additive only.
+# The review state machine + audit log are the spine: the lower layers generate,
+# a trained team reviews/approves before anything is used externally. Existing L3
+# LeaderBriefs are imported as seed Drafts (state=Generated) via seed_from_l3.py.
+# The drafting/copilot generation stages reuse common.llm_clients.generate_json
+# (GPT-4o + Gemini), the same path L2/L3 use — no new provider. Re-verify model
+# names if read >3 months after creation.
+# ----------------------------------------------------------------------------
+layer5:
+  generation:
+    model: "gpt-4o"               # copilot drafting actions (redraft/expand/tone)
+    fallback_model: "gemini-2.5-flash"   # auto-fallback on OpenAI quota (matches L2/L3)
+    temperature: 0.4
+    max_output_tokens: 4096
+    request_timeout_s: 90
+    request_timeout_ms: 90000
+    retries: 1
+  store:
+    db_path: "data/copilot/copilot.db"

@@ -1,0 +1,41 @@
+dir,file,relevant,quality,category,action
+founders/periyar,20220904_20220904_0929,False,ok,historical novel,quarantine_irrelevant
+founders/periyar,9_humPERIYARSVIEWSONUNTOUCHABILITYINTHEREVOLUTIONARYSOCIALREFORMER,True,ok,academic article,keep
+founders/periyar,CollectedWorksPeriyarEVRamasamyCollectedWorksOfPeriyarEVRThePeriyarSelfRespectPr,True,ok,Biography,keep
+founders/periyar,ERIC_ED451886,False,ok,unrelated academic/educational document,quarantine_irrelevant
+founders/periyar,IlaignarkalukkuPeriyarVaralaru,True,ok,Table of Contents/Articles,keep
+founders/periyar,KidariSundaraRamasamy,False,ok,,quarantine_irrelevant
+founders/periyar,cbfc-ecinepramaan-100030292300000571,False,ok,film certificate,quarantine_irrelevant
+founders/periyar,cbfc-ecinepramaan-100030292300001160,False,ok,CBFC certificate,quarantine_irrelevant
+founders/periyar,cbfc-ecinepramaan-100030292400002533,False,ok,CBFC certificate,quarantine_irrelevant
+founders/periyar,cbfc-ecinepramaan-100030292500000490,False,ok,film certificate,quarantine_irrelevant
+founders/periyar,collected-works-of-periyar-e_-v_-r,True,ok,Biography,keep
+founders/periyar,in_ernet_dli_2015_198776,False,ok,unrelated academic thesis,quarantine_irrelevant
+founders/periyar,in_ernet_dli_2015_383826,False,ok,Hindu devotional text,quarantine_irrelevant
+founders/periyar,in_ernet_dli_2015_384864,False,ok,Traditional Hindu religious text,quarantine_irrelevant
+founders/periyar,micro_IA41155161_0460,False,ok,,quarantine_irrelevant
+founders/periyar,periyarcollectedworks,True,ok,Biography,keep
+founders/periyar,ragasiyam_,False,garbled,,quarantine_irrelevant
+founders/periyar,the-foundations-of-culture-in-australia-an-essay-towards-national-self-respect,False,ok,,quarantine_irrelevant
+founders/periyar,viduthalai-anton-balasingam,False,ok,unrelated_ideology,quarantine_irrelevant
+founders/annadurai,Meladhikari,False,ok,,quarantine_irrelevant
+founders/annadurai,TVA_BOK_0005474,True,ok,"Dravidian ideology, social reform",keep
+founders/annadurai,dli_jZY9lup2kZl6TuXGlZQdjZp6juxy_TVA_BOK_0005853,True,ok,bibliography,keep
+founders/annadurai,dli_jZY9lup2kZl6TuXGlZQdjZp9lJMy_TVA_BOK_0005474,True,ok,"Dravidian ideology, social reform",keep
+founders/annadurai,dli_rmrl_050942,True,ok,speech,keep
+founders/annadurai,dli_rmrl_096583,True,ok,speech,keep
+founders/annadurai,dli_rmrl_097110,True,ok,Speech/Essay by C.N. Annadurai,keep
+founders/annadurai,dli_rmrl_99045,True,ok,Dravidian Politics,keep
+founders/annadurai,pubmed-PMC3533581,False,ok,unrelated academic thesis,quarantine_irrelevant
+founders/annadurai,pubmed-PMC3867162,False,ok,scientific paper,quarantine_irrelevant
+founders/kalaignar,1974_20200715,True,ok,speech,keep
+founders/kalaignar,20200616_20200616_2131,True,ok,book,keep
+founders/kalaignar,20200717_20200717_1740,True,ok,primary writing,keep
+founders/kalaignar,275-pages-vol-1-preliminary-report-of-sarkaria-commission,True,ok,Sarkaria Commission Report on Karunanidhi/DMK,keep
+founders/kalaignar,Nadagaviyal,False,ok,,quarantine_irrelevant
+founders/kalaignar,ThamizhMozhiyinVaralaru,False,ok,Linguistic study,quarantine_irrelevant
+founders/kalaignar,early-history-of-dravidian-parties-in-tamil-nadu-1916-1959,True,ok,DMK History,keep
+founders/kalaignar,khudiram-bose,False,garbled,unreadable text,quarantine_irrelevant
+founders/kalaignar,nenjukku-neethi-vol-1-part-1,True,ok,Karunanidhi Autobiography,keep
+founders/kalaignar,nenjukku-neethi-vol-1-part-2,True,ok,DMK Political History,keep
+literature/kalaignar,65730-kural-portraits-dr-kalaignar-m-karunanidhi-s-kuraloviu,False,garbled,unreadable text,quarantine_irrelevant

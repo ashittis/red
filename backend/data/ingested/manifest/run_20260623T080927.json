@@ -1,0 +1,16 @@
+{
+  "run_at": "2026-06-23T08:09:27.852978+00:00",
+  "counts": {
+    "fetched": 2,
+    "skipped_seen": 0,
+    "deduped_out": 0,
+    "translated": 2,
+    "enriched_ready": 1,
+    "filtered_out": 1,
+    "failed": 0,
+    "stored": 2
+  },
+  "source_ids": [
+    "manual_field"
+  ]
+}

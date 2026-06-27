@@ -1,0 +1,49 @@
+{
+  "leader_id": "udhayanidhi_stalin",
+  "name": "Udhayanidhi Stalin",
+  "role": "DMK Deputy General Secretary; MLA, Chepauk-Thiruvallikeni (opposition front-bench)",
+  "constituency": "Chepauk-Thiruvallikeni",
+  "assembly_segment": "Chennai Central",
+  "communication_style": {
+    "tone": "youthful, direct, combative against the TVK government; uses Tamil film references sparingly",
+    "language_mix": "Tamil primary; English for policy announcements",
+    "signature_phrases": [
+      "இளைஞர்களுக்காக",
+      "அன்பு நண்பர்களே",
+      "மாற்றம் தமிழ்நாட்டின் உரிமை"
+    ],
+    "avoids": [
+      "religious references",
+      "caste-specific language",
+      "dynastic-politics framing"
+    ]
+  },
+  "focus_areas": [
+    "youth unemployment under the new government",
+    "education access and NEET",
+    "sports and startup ecosystem",
+    "mobilising first-time and young voters"
+  ],
+  "constituency_issues": [
+    "Royapuram fishermen welfare",
+    "Chepauk stadium",
+    "Triplicane water supply"
+  ],
+  "policy_areas": [
+    "education",
+    "social_welfare",
+    "social_justice",
+    "economic_policy"
+  ],
+  "topics": [
+    "education_policy",
+    "social_welfare",
+    "social_justice",
+    "economic_development"
+  ],
+  "approval_indicators": {
+    "note": "primary youth-facing DMK voice; high social-media reach"
+  },
+  "recent_speeches": [],
+  "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Udhaya.jpg/330px-Udhaya.jpg"
+}

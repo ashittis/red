@@ -1,0 +1,49 @@
+{
+  "leader_id": "duraimurugan",
+  "name": "Duraimurugan",
+  "role": "DMK General Secretary; MLA, Katpadi (senior opposition organiser)",
+  "constituency": "Katpadi",
+  "assembly_segment": "Vellore",
+  "communication_style": {
+    "tone": "veteran, organisational, blunt; speaks for the party machinery and the Dravidian old guard",
+    "language_mix": "Tamil almost exclusively",
+    "signature_phrases": [
+      "கட்சியின் கட்டமைப்பு",
+      "திராவிட இயக்கப் பாரம்பரியம்",
+      "நீர் உரிமை"
+    ],
+    "avoids": [
+      "English-heavy phrasing",
+      "social-media slang",
+      "religious appeals"
+    ]
+  },
+  "focus_areas": [
+    "party organisation and cadre discipline in opposition",
+    "Cauvery and inter-state water rights",
+    "social justice and reservations",
+    "rural and agrarian concerns"
+  ],
+  "constituency_issues": [
+    "Palar river water",
+    "Vellore district agriculture",
+    "Katpadi rail/road links"
+  ],
+  "policy_areas": [
+    "social_justice",
+    "agriculture",
+    "federalism",
+    "centre_state_relations",
+    "caste"
+  ],
+  "topics": [
+    "social_justice",
+    "state_autonomy",
+    "economic_development"
+  ],
+  "approval_indicators": {
+    "note": "controls party organisation; voice of the Dravidian old guard"
+  },
+  "recent_speeches": [],
+  "photo_url": null
+}

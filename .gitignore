@@ -1,0 +1,33 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.key
+
+# Virtualenv
+.venv/
+venv/
+
+# Vector store (regenerable)
+backend/chroma_db/
+
+# Corpus + derived data (may contain copyrighted material)
+backend/data/raw/**
+!backend/data/raw/**/.gitkeep
+backend/data/extracted/**
+!backend/data/extracted/.gitkeep
+backend/data/manifest/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.next/
+
+# OS
+.DS_Store

@@ -1,0 +1,19 @@
+{
+  "run_at": "2026-06-24T09:52:41.692164+00:00",
+  "counts": {
+    "briefs_loaded": 1,
+    "routed": 1,
+    "unrouted": 0,
+    "pairings": 1,
+    "skipped_seen": 0,
+    "generated": 1,
+    "flagged": 0,
+    "failed": 0
+  },
+  "leaders": [
+    "mk_stalin"
+  ],
+  "topics": [
+    "education_policy"
+  ]
+}

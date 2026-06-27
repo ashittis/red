@@ -1,0 +1,15 @@
+{
+  "run_at": "2026-06-23T11:13:18.984513+00:00",
+  "counts": {
+    "ready_loaded": 4,
+    "events": 4,
+    "gated_out": 0,
+    "skipped_seen": 1,
+    "generated": 0,
+    "flagged": 0,
+    "failed": 0
+  },
+  "topics": [
+    "education_policy"
+  ]
+}

@@ -1,0 +1,88 @@
+# Canonical Topic ontology (deep-research-report "Canonical Ontology").
+# Every extracted position's `topic` should normalize to one of these topic_ids.
+# `aliases` let the extractor / retrieval collapse synonyms onto one canonical id.
+# `parent` builds the hierarchy (e.g. language_policy rolls up under state_autonomy).
+#
+# This is distinct from POLICY_AREAS (src/schema.py): topics are fine-grained
+# subjects; policy_areas is the coarse closed tag vocabulary shared with Layer 1.
+
+topics:
+  - id: language_policy
+    name: Language Policy
+    aliases: [one_nation_one_language, hindi_imposition, tamil_language, two_language_policy]
+    parent: state_autonomy
+
+  - id: state_autonomy
+    name: State Autonomy
+    aliases: [federalism, states_rights, centre_state_relations, fiscal_federalism]
+    parent: null
+
+  - id: education_policy
+    name: Education Policy
+    aliases: [neet_policy, neet_exemption, higher_education, school_education]
+    parent: social_justice
+
+  - id: social_justice
+    name: Social Justice
+    aliases: [reservations, caste_equity, anti_caste, internal_reservation, dravidian_model]
+    parent: null
+
+  - id: social_welfare
+    name: Social Welfare
+    aliases: [poverty_alleviation, public_services, freebies, welfare_schemes, womens_welfare]
+    parent: null
+
+  - id: economic_development
+    name: Economic Development
+    aliases: [industry_policy, industrial_policy, industrial_development, employment, investment, msme, agriculture]
+    parent: null
+
+  - id: secularism
+    name: Secularism
+    aliases: [religious_freedom, secular, communal_harmony]
+    parent: social_justice
+
+  - id: womens_rights
+    name: Women's Rights
+    aliases: [gender_equality, women_empowerment]
+    parent: social_justice
+
+  - id: tamil_culture
+    name: Tamil Culture & Identity
+    aliases: [tamil_pride, dravidian_identity, classical_tamil]
+    parent: null
+
+  - id: law_and_order
+    name: Law & Order
+    aliases: [police, public_safety]
+    parent: null
+
+  - id: governance
+    name: Governance & Dravidian Model
+    aliases: [governance_philosophy, dravidian_model_of_governance, administration, good_governance, welfare_governance]
+    parent: null
+
+  - id: electoral_reform
+    name: Electoral Reform
+    aliases: [electoral_reforms, election_reform, electoral_integrity, evm]
+    parent: state_autonomy
+
+  - id: minority_rights
+    name: Minority Rights
+    aliases: [minority_protection, minority_welfare, religious_minorities]
+    parent: social_justice
+
+  - id: infrastructure
+    name: Infrastructure & Development
+    aliases: [infrastructure_development, transport, roads, connectivity, urban_development, water_resources, housing, ports, power]
+    parent: null
+
+  - id: dravidian_ideology
+    name: Dravidian Ideology
+    aliases: [party_ideology, dravidian_movement, self_respect_movement, self_respect, rationalism, periyar_principles, social_reform]
+    parent: null
+
+  - id: political_strategy
+    name: Political Strategy
+    aliases: [alliance_politics, india_alliance, political_accountability, electoral_strategy, anti_bjp]
+    parent: null

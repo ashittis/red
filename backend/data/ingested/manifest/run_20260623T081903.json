@@ -1,0 +1,16 @@
+{
+  "run_at": "2026-06-23T08:19:03.994967+00:00",
+  "counts": {
+    "fetched": 1,
+    "skipped_seen": 0,
+    "deduped_out": 0,
+    "translated": 1,
+    "enriched_ready": 1,
+    "filtered_out": 0,
+    "failed": 0,
+    "stored": 1
+  },
+  "source_ids": [
+    "the_hindu_tn"
+  ]
+}

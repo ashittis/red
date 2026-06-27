@@ -1,0 +1,6 @@
+item,tier,reason,action
+DMK party constitution,A,"ECI only exposes Form-24A financial reports, not the constitution; not on public web",user to source from DMK HQ / ECI party-docs
+Party resolutions (General Council/State Conf.),A,No clean public PDF; only press coverage,user to compile from Murasoli/press
+TNLA assembly debates (Hansard),B,tnlasdigital patchy; archive.org TNLA-DB excluded as not-founder-writing,user to target specific debate PDFs
+DIPR press releases,B,"dynamic Tamil pages, not bulk-downloadable",optional future scrape
+Stalin Erode DMK Conference speech (youtube Pu88G8l9TT8),B,"yt-dlp reachable, but CPU Whisper-small Tamil ASR quality too poor to ingest (garbled)","re-transcribe with whisper large / GPU / a Tamil ASR service, then run_corpus"

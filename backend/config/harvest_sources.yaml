@@ -1,0 +1,86 @@
+# Tier C/D autonomous harvest config — archive.org-centric.
+# Used by backend/scripts/acquire/archive_harvester.py.
+#
+# Each author has: search queries (advancedsearch.php), the data/raw dest folder,
+# the source_type the ingestion pipeline will assign (by folder), and a list of
+# MANDATORY seed identifiers fetched directly by id (the books that MUST be present).
+#
+# License policy: keep only items whose licenseurl/rights look public-domain / CC /
+# government / institutional, OR have no copyright signal AND are clearly older
+# movement-era / official material. Anything flagged in-copyright -> missing_sources.csv.
+
+# archive.org noise to exclude from author searches (substring match on title, lowercased)
+exclude_title_substrings:
+  - "periyar river"
+  - "periyar dam"
+  - "periyar lake"
+  - "periyar tiger"
+  - "periyar wildlife"
+  - "periyar national park"
+  - "periyar district"
+  - "borewell"
+  - "irrigation"
+  - "tunnel"
+  - "sabarimala"
+  - "trailer of"
+
+# Identifier-level exclusions: legislative-debate / parliamentary records MENTION the
+# founders but aren't their WRITINGS. Drop them from the founder (Tier C) folders.
+# (Mandatory seeds are never excluded.)
+exclude_identifier_substrings:
+  - "tnla-db"
+  - "tnlc-db"
+  - "legislativeassembly"
+  - "rsdebate"
+  - ".proceedings."
+  - "eparlib"
+  - "loksabha"
+  - "rajyasabha"
+
+authors:
+  periyar:
+    dest: "data/raw/founders/periyar"
+    queries:
+      - 'collection:(rmrl) AND (periyar OR ramasamy OR "self respect" OR "kudi arasu" OR viduthalai) AND mediatype:texts'
+      - 'title:(periyar OR "kudi arasu" OR viduthalai OR "self respect" OR "self-respect") AND mediatype:texts AND (language:Tamil OR language:English)'
+      - 'creator:(ramasamy OR periyar) AND mediatype:texts'
+    # MANDATORY — Periyar books that must be collected
+    mandatory_seeds:
+      - "CollectedWorksPeriyarEVRamasamyCollectedWorksOfPeriyarEVRThePeriyarSelfRespectPr"
+      - "IlaignarkalukkuPeriyarVaralaru"
+
+  annadurai:
+    dest: "data/raw/founders/annadurai"
+    queries:
+      - 'collection:(rmrl) AND (annadurai OR anna OR dravidian OR "self respect") AND mediatype:texts'
+      - 'creator:(annadurai) AND mediatype:texts'
+      - 'title:(annadurai OR aryamaya OR "arya mayai" OR kambarasam OR velaikkari OR velaikari OR "needhi devan") AND mediatype:texts'
+    # MANDATORY — Anna books that must be collected (TVA_BOK / dli Tamil-book collection)
+    mandatory_seeds:
+      - "Meladhikari"
+      - "dli.jZY9lup2kZl6TuXGlZQdjZp6juxy.TVA_BOK_0005545"   # அன்னபழைப்பு
+      - "dli.jZY9lup2kZl6TuXGlZQdjZp6juxy.TVA_BOK_0005527"   # நிலையும் நினைப்பும்
+      - "dli.jZY9lup2kZl6TuXGlZQdjZp9lJMy.TVA_BOK_0005474"   # திருமணம்
+
+  kalaignar:
+    dest: "data/raw/founders/kalaignar"
+    queries:
+      - 'title:(karunanidhi OR kalaignar) AND mediatype:texts AND language:Tamil'
+      - 'subject:(karunanidhi OR kalaignar) AND mediatype:texts'
+    # Kuraloviyam -> literature (Tier D); most novels are in-copyright -> log only.
+    mandatory_seeds:
+      - "tdl.65730-kural-portraits-dr-kalaignar-m-karunanidhi-s-kuralovium-part-1"
+
+  # Tier B high-yield: Karunanidhi-era budget speeches + assembly debates (public/official)
+  assembly_budget:
+    dest: "data/raw/assembly"
+    queries:
+      - 'title:(budget) AND title:(karunanidhi) AND mediatype:texts'
+      - 'collection:(TNLA-DB OR TNLC-DB) AND (language:Tamil) AND (reservation OR language OR education OR federalism OR autonomy)'
+    mandatory_seeds: []
+
+# Per-author numeric targets (best-effort; honest coverage reported, not enforced).
+targets:
+  periyar: 25
+  annadurai: 15
+  kalaignar: 50

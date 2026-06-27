@@ -1,0 +1,38 @@
+# RED Layer 0 — Ideology Engine (Phase 0)
+# Python 3.11+
+
+# Core pipeline
+chromadb>=0.5.0
+sentence-transformers>=3.0.0
+openai>=1.40.0
+google-genai>=1.0.0        # current Gemini SDK (google-generativeai is end-of-life)
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# Step 0.5 — corpus acquisition / conversion
+pypdf>=4.0.0
+pdf2image>=1.17.0          # render scanned PDF pages -> images for Gemini vision OCR
+pillow>=10.0.0
+yt-dlp>=2024.0.0           # pull speech audio from video
+openai-whisper>=20231117   # Tamil speech -> text
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+
+# Layer 1 — Ingestion Engine (RSS feed parsing)
+feedparser>=6.0.0
+
+# Layer 4 — Social Intelligence (data-acquisition spine). All lazily imported, so
+# the offline tests run without them; needed only for real fetches.
+google-api-python-client>=2.100.0   # YouTube Data API v3
+praw>=7.7.0                         # Reddit (read-only)
+tweepy>=4.14.0                      # X / Twitter official API (pay-per-use reads)
+
+# API layer (backend/api/) — thin read-mostly FastAPI surface for the war-room UI
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+
+# Testing
+pytest>=8.0.0
+
+# Note: pdf2image needs the system `poppler` binary (brew install poppler on macOS).
+# Note: openai-whisper needs ffmpeg (brew install ffmpeg).
