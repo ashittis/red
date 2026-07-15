@@ -235,6 +235,11 @@ def head_drafts(
     return out
 
 
+def head_drafts_for_issue(conn: sqlite3.Connection, issue_id: str) -> list[Draft]:
+    """Head version of every draft lineage attached to an issue (for its timeline)."""
+    return [d for d in head_drafts(conn) if d.issue_id == issue_id]
+
+
 def set_state(conn: sqlite3.Connection, draft_id: str, state: str) -> None:
     """Write a draft's state. workflow.py is the ONLY caller (II.9 isolation)."""
     conn.execute("UPDATE drafts SET state = ? WHERE id = ?", (state, draft_id))

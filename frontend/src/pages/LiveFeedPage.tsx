@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { shortDate } from "../lib/format";
 
 export default function LiveFeedPage() {
-  const { data, loading, error } = useApi<IngestionItem[]>("/api/ingestion/items?limit=100");
+  const { data, loading, error } = useApi<IngestionItem[]>("/api/ingestion/items?limit=100", [], { intervalMs: 30000 });
 
   return (
     <div className="p-4 sm:p-6 space-y-5">

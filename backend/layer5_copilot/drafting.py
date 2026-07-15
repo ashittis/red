@@ -23,7 +23,7 @@ from typing import Optional
 from backend.common.config import settings
 from backend.common.llm_clients import generate_json  # monkeypatched in tests
 
-from . import guardrail, retrieval, store, workflow
+from . import guardrail, retrieval, store, timeline, workflow
 from .schema import APPROVED, Draft, Projection, make_draft_root_id
 
 log = logging.getLogger("layer5.drafting")
@@ -148,14 +148,16 @@ def _fmt_passages(passages: list[dict], kind: str) -> str:
     return "\n".join(out) or "(none)"
 
 
-def _outline(topic: str, research: dict, projection: Optional[Projection]) -> dict:
+def _outline(topic: str, research: dict, projection: Optional[Projection],
+             story: str = "") -> dict:
     """Cheap, reviewable structure before full drafting (PRD II.6 stage 2)."""
     proj = ""
     if projection:
         proj = (f"\nProjection — stance: {projection.stance}; tone: {projection.tone}; "
                 f"framing: {projection.framing}; humor_level: {projection.humor_level}")
+    story_block = f"\n{story}\n" if story else ""
     user = (
-        f"Topic: {topic}{proj}\n\n"
+        f"Topic: {topic}{proj}\n{story_block}\n"
         f"Org positioning (stated stances, cite-able):\n{_fmt_passages(research.get('positioning', []), 'pos')}\n\n"
         f"Current developments:\n{_fmt_passages(research.get('current', []), 'current')}\n\n"
         "Produce a tight speech outline grounded in the positioning above. Do NOT introduce "
@@ -167,12 +169,13 @@ def _outline(topic: str, research: dict, projection: Optional[Projection]) -> di
 
 
 def _expand(leader_id: str, topic: str, outline: dict, research: dict,
-            projection: Optional[Projection]) -> dict:
+            projection: Optional[Projection], story: str = "") -> dict:
     """Expand the approved outline into the leader's Tamil voice (PRD II.6 stage 3)."""
     voice_ex = "\n".join(f"- {p.get('position','')}" for p in research.get("voice", [])) or "(none)"
     humor = f"\nHumour level (0-1, never default-on): {projection.humor_level}" if projection else ""
+    story_block = f"\n{story}\n" if story else ""
     user = (
-        f"Leader: {leader_id}. Topic: {topic}.\n"
+        f"Leader: {leader_id}. Topic: {topic}.\n{story_block}"
         f"Outline thesis: {outline.get('thesis','')}\n"
         f"Outline points: {'; '.join(outline.get('points', []))}\n\n"
         f"Voice exemplars (match this style, do NOT copy their facts):\n{voice_ex}\n\n"
@@ -197,8 +200,9 @@ def generate_draft(
     (Generated) -> guardrail/citation pass. Returns the persisted Draft (with citations
     written, so the approval gate already knows whether it can be approved)."""
     research = retrieval.research(leader_id, topic)
-    outline = _outline(topic, research, projection)
-    body = _expand(leader_id, topic, outline, research, projection)
+    story = timeline.format_story(timeline.story_context(conn, leader_id, topic))
+    outline = _outline(topic, research, projection, story=story)
+    body = _expand(leader_id, topic, outline, research, projection, story=story)
 
     at = _now()
     root = make_draft_root_id(f"gen||{leader_id}||{topic}||{at}")
@@ -222,9 +226,10 @@ def generate_draft(
 # generated from a brief that has been reviewed+APPROVED — that approval IS the
 # fact-check gate (R-GR-4).
 # --------------------------------------------------------------------------- #
-def _research_brief_body(topic: str, research: dict) -> dict:
+def _research_brief_body(topic: str, research: dict, story: str = "") -> dict:
+    story_block = f"\n{story}\n" if story else ""
     user = (
-        f"Topic: {topic}\n\n"
+        f"Topic: {topic}\n{story_block}\n"
         f"Org positioning (stated stances, cite-able):\n{_fmt_passages(research.get('positioning', []), 'pos')}\n\n"
         f"Current developments:\n{_fmt_passages(research.get('current', []), 'current')}\n\n"
         "Produce a deep-research brief for a reviewer. Assert no fact absent from the "
@@ -243,7 +248,8 @@ def generate_research_brief(conn, leader_id: str, topic: str, actor) -> Draft:
     machine with claim-level citations. This is the artifact a reviewer fact-checks BEFORE
     any speech is drafted from it."""
     research = retrieval.research(leader_id, topic)
-    body = _research_brief_body(topic, research)
+    story = timeline.format_story(timeline.story_context(conn, leader_id, topic))
+    body = _research_brief_body(topic, research, story=story)
     at = _now()
     root = make_draft_root_id(f"research||{leader_id}||{topic}||{at}")
     draft = Draft(

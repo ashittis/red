@@ -7,17 +7,19 @@ here from `load_leader_briefs`, which is the only place this read-layer does lig
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from backend.layer1_ingestion import store as l1_store
 from backend.layer3_leader import pipeline as l3_pipeline
 from backend.layer3_leader import profiles as l3_profiles
 from backend.layer3_leader import store as l3_store
 from ..auth import require_token
-from ..deps import leaders_conn
+from ..deps import ingestion_conn, leaders_conn
 from ..run_lock import guard
 
 router = APIRouter(prefix="/api/leaders", tags=["leaders"], dependencies=[Depends(require_token)])
@@ -88,6 +90,54 @@ def get_leader_brief(leader_id: str, leader_brief_id: str, conn=Depends(leaders_
     if lb is None or lb.leader_id != leader_id:
         raise HTTPException(status_code=404, detail="no such leader brief for this leader")
     return lb.to_dict()
+
+
+def _norm_name(s: str | None) -> str:
+    """Normalize a name for comparison: drop dots, collapse whitespace, lowercase — so
+    'M.K. Stalin' == 'M. K. Stalin'."""
+    return re.sub(r"[.\s]+", " ", (s or "")).strip().lower()
+
+
+@router.get("/{leader_id}/news")
+def leader_news(leader_id: str, limit: int = 30, conn=Depends(ingestion_conn)) -> list[dict]:
+    """Ingested news ABOUT this particular leader — not their policy areas. An article
+    qualifies only if Layer 1 tagged it to this leader (`relevant_leader`) or the leader's
+    full name appears in the headline or its English translation. Topic/policy overlap is
+    deliberately NOT a qualifier (that's 'about a topic the leader owns', not about them).
+    """
+    prof = l3_profiles.get_profile(leader_id)
+    if prof is None:
+        raise HTTPException(status_code=404, detail=f"no leader profile {leader_id!r}")
+
+    name_norm = _norm_name(prof.name)              # e.g. "udhayanidhi stalin"
+    if not name_norm:
+        return []
+
+    scored: list[tuple[int, str, dict]] = []
+    for a in l1_store.load_ready_items(conn):
+        reason = None
+        score = 0
+        # (a) L1 explicitly attributed the article to this leader (already disambiguated).
+        if _norm_name(getattr(a, "relevant_leader", None)) == name_norm:
+            score = 3
+            reason = "tagged to this leader"
+        else:
+            # (b) the leader's FULL name appears in the headline or the English translation
+            # (full name, not a shared surname, so M.K. Stalin news doesn't leak here).
+            blob = _norm_name(f"{a.title or ''} {a.translated_text or ''}")
+            if name_norm in blob:
+                score = 2
+                reason = "named in the article"
+        if not score:
+            continue
+        scored.append((score, a.published_at or "", {
+            "id": a.id, "title": a.title, "source_name": a.source_name, "url": a.url,
+            "published_at": a.published_at, "dmk_stance": a.dmk_stance,
+            "dmk_framing": a.dmk_framing, "topic_tags": a.topic_tags,
+            "relevance": score, "why": [reason],
+        }))
+    scored.sort(key=lambda s: (s[0], s[1]), reverse=True)   # most relevant, then recent
+    return [item for _, _, item in scored[:limit]]
 
 
 @router.post("/run")

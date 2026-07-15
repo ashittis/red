@@ -31,9 +31,9 @@ import { firstSentence, shortDate, topicLabel } from "../lib/format";
 const HUES = ["#b30000", "#fd8973", "#ffbf65", "#137a55", "#5c6b77"];
 
 export default function DashboardPage() {
-  const briefs = useApi<Brief[]>("/api/briefs");
-  const leaders = useApi<LeaderRosterItem[]>("/api/leaders");
-  const runs = useApi<PipelineRun[]>("/api/pipeline-runs");
+  const briefs = useApi<Brief[]>("/api/briefs", [], { intervalMs: 60000 });
+  const leaders = useApi<LeaderRosterItem[]>("/api/leaders", [], { intervalMs: 60000 });
+  const runs = useApi<PipelineRun[]>("/api/pipeline-runs", [], { intervalMs: 60000 });
   const navigate = useNavigate();
   const [running, setRunning] = useState(false);
 

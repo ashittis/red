@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertTriangle, ChevronLeft } from "lucide-react";
-import type { LeaderBrief, LeaderDetail } from "../types";
+import { AlertTriangle, ChevronLeft, ExternalLink, Newspaper } from "lucide-react";
+import type { LeaderBrief, LeaderDetail, LeaderNewsItem } from "../types";
 import { useApi } from "../hooks/useApi";
 import StatusBadge from "../components/StatusBadge";
 import StatCard from "../components/StatCard";
@@ -10,6 +10,60 @@ import { Card } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 import { CheckCircle2, FileWarning } from "lucide-react";
 import { shortDate, topicLabel } from "../lib/format";
+
+// Stance → colour (matches the war-room's opportunity/neutral/risk vocab).
+const STANCE_CLS: Record<string, string> = {
+  opportunity: "bg-success/15 text-success",
+  risk: "bg-danger/15 text-danger",
+  neutral: "bg-secondary text-muted-foreground",
+};
+
+function LeaderNews({ leaderId, name }: { leaderId: string; name: string }) {
+  // live-polling: news relevant to this leader, refreshed as the pipeline ingests.
+  const { data, loading } = useApi<LeaderNewsItem[]>(`/api/leaders/${leaderId}/news`, [leaderId], { intervalMs: 30000 });
+  return (
+    <div>
+      <h2 className="mb-3 flex items-center gap-2">
+        <Newspaper size={16} className="text-primary" /> News about {name}
+      </h2>
+      {loading && <Skeleton className="h-32 w-full rounded-lg" />}
+      {data && data.length === 0 && (
+        <Card className="p-6 text-center text-[13px] text-muted-foreground">
+          No relevant news yet. The feed updates automatically as ingestion runs.
+        </Card>
+      )}
+      {data && data.length > 0 && (
+        <ul className="space-y-2">
+          {data.map((n) => (
+            <li key={n.id} className="rounded-lg border border-border bg-card px-3.5 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[13px] font-medium text-foreground">{n.title}</div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                    <span>{n.source_name}</span>
+                    <span>· {shortDate(n.published_at)}</span>
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${STANCE_CLS[n.dmk_stance] ?? STANCE_CLS.neutral}`}>
+                      {n.dmk_stance}
+                    </span>
+                  </div>
+                  {n.dmk_framing && <p className="mt-1 text-[12px] italic text-muted-foreground">{n.dmk_framing}</p>}
+                  {n.why.length > 0 && (
+                    <p className="mt-1 text-[10px] text-muted-foreground/70">why: {n.why.join(" · ")}</p>
+                  )}
+                </div>
+                {n.url && (
+                  <a href={n.url} target="_blank" rel="noreferrer" className="shrink-0 text-muted-foreground hover:text-primary">
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function initials(name: string): string {
   const parts = name.replace(/[^\p{L}\s.]/gu, "").trim().split(/\s+/).filter(Boolean);
@@ -115,6 +169,8 @@ export default function LeaderDetailPage() {
             <StatCard tone="success" icon={CheckCircle2} label="Validated" value={leader.validated_count} sub="all-time" />
             <StatCard tone="warning" icon={FileWarning} label="Flagged" value={leader.flagged_count} sub="all-time" />
           </div>
+
+          <LeaderNews leaderId={id} name={leader.name} />
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_1fr]">
             {/* recent briefs list */}

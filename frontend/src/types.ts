@@ -104,6 +104,20 @@ export interface IngestionItem {
   status: string;
 }
 
+// News relevant to a leader (GET /api/leaders/{id}/news) — scored by profile overlap.
+export interface LeaderNewsItem {
+  id: string;
+  title: string;
+  source_name: string;
+  url: string | null;
+  published_at: string | null;
+  dmk_stance: DmkStance;
+  dmk_framing: string | null;
+  topic_tags: string[];
+  relevance: number;
+  why: string[];
+}
+
 export interface PipelineRun {
   layer: string;
   last_run_at: string | null;
@@ -261,6 +275,25 @@ export interface Projection {
 export interface IssueDetail extends IssueSummary {
   developments: Development[];
   projections: Projection[];
+}
+
+// Issue Intelligence timeline (Narrative Tracking #5 + Intelligence Timeline #6).
+export type TimelineKind = "development" | "brief" | "draft" | "social_signal";
+
+export interface TimelineEntry {
+  ts: string;
+  kind: TimelineKind;
+  title: string;
+  summary: string;
+  ref_id: string;
+  meta: Record<string, unknown>;
+}
+
+export interface IssueTimeline {
+  issue: IssueSummary;
+  topic: string;
+  entries: TimelineEntry[];
+  counts: Partial<Record<TimelineKind, number>>;
 }
 
 // Analytics (PRD I.8 success metrics).

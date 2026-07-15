@@ -8,15 +8,27 @@ Run from the repo root:  uvicorn backend.api.main:app --reload
 """
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import scheduler
 from .routers import (
-    analytics, briefs, copilot, drafts, ingestion, leaders, news, pipeline, retrieval,
-    social,
+    analytics, briefs, copilot, drafts, ingestion, leaders, news, pipeline, refresh,
+    retrieval, social,
 )
 
-app = FastAPI(title="RED War-Room API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Start the realtime auto-refresh loop (no-op unless realtime.enabled / env on).
+    scheduler.start()
+    yield
+    await scheduler.stop()
+
+
+app = FastAPI(title="RED War-Room API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,5 +45,5 @@ def health() -> dict:
 
 
 for r in (briefs, leaders, ingestion, pipeline, social, drafts, copilot, retrieval, news,
-          analytics):
+          analytics, refresh):
     app.include_router(r.router)

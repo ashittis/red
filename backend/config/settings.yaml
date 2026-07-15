@@ -252,3 +252,18 @@ layer5:
     retries: 1
   store:
     db_path: "data/copilot/copilot.db"
+
+# ----------------------------------------------------------------------------
+# Realtime auto-refresh (added 2026-06-29). Keeps the war-room current without
+# manual CLI runs: an in-process scheduler runs L1 ingest -> L2 narrative -> L5
+# seed on `interval_minutes`. EACH CYCLE MAKES REAL Vertex/OpenAI CALLS — tune the
+# interval to your cost tolerance, or set enabled:false (or env
+# RED_REALTIME_ENABLED=false) to stop it. The UI also polls every ~30s so screens
+# update live between cycles. "Real-time" here = periodic, not streaming (RSS +
+# LLM stages are inherently minute-scale).
+# ----------------------------------------------------------------------------
+realtime:
+  enabled: true
+  interval_minutes: 15          # how often to pull + process fresh news
+  run_narrative: true           # also synthesize L2 briefs each cycle (LLM cost); set
+                                # false to refresh ingestion + issues only (cheaper)

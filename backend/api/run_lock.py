@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from fastapi import HTTPException, status
 
 _locks: dict[str, threading.Lock] = {
+    "ingestion": threading.Lock(),
     "briefs": threading.Lock(),
     "leaders": threading.Lock(),
     "social": threading.Lock(),

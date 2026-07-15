@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Bell, ChevronRight, KeyRound, LogOut, Moon, Search, Settings, Sun } from "lucide-react";
 import { clearToken } from "../../api/client";
 import { useTheme } from "../../theme/ThemeProvider";
+import RefreshIndicator from "../RefreshIndicator";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,7 +64,10 @@ export default function Topbar() {
         })}
       </nav>
 
-      <div className="flex items-center gap-1 ml-auto">
+      <div className="flex items-center gap-1.5 ml-auto">
+        {/* live auto-refresh status (click to refresh now) */}
+        <RefreshIndicator />
+
         {/* search (visual) */}
         <button
           type="button"

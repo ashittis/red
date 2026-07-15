@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from backend.layer5_copilot import orchestrator
 from backend.layer5_copilot import seed_news
 from backend.layer5_copilot import store as l5_store
+from backend.layer5_copilot import timeline
 from backend.layer5_copilot.schema import Projection, User, make_projection_id
 from ..auth import current_user
 from ..deps import copilot_conn
@@ -56,6 +57,19 @@ def get_issue(
         "developments": [d.to_dict() for d in l5_store.list_developments(conn, issue_id=issue_id)],
         "projections": [p.to_dict() for p in l5_store.list_projections(conn, issue_id=issue_id)],
     }
+
+
+@router.get("/issues/{issue_id}/timeline")
+def get_issue_timeline(
+    issue_id: str, social: bool = True,
+    conn=Depends(copilot_conn), _user: User = Depends(current_user),
+) -> dict:
+    """The per-issue intelligence timeline (#5+#6): developments + narrative briefs over
+    time + prior drafts + (read-only) social spikes, newest first."""
+    tl = timeline.assemble(conn, issue_id, include_social=social)
+    if tl is None:
+        raise HTTPException(status_code=404, detail=f"no issue {issue_id!r}")
+    return tl
 
 
 @router.post("/issues/seed")

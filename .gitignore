@@ -18,6 +18,12 @@ backend/data/extracted/**
 !backend/data/extracted/.gitkeep
 backend/data/manifest/*.json
 
+# Runtime pipeline artifacts — regenerable, high-churn (auto-refresh writes these every cycle)
+backend/data/*/manifest/*.json
+backend/data/**/*.db-wal
+backend/data/**/*.db-shm
+backend/data/copilot/
+
 # Python
 __pycache__/
 *.py[cod]

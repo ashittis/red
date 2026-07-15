@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Newspaper, ExternalLink, Sparkles, Loader2, Database } from "lucide-react";
-import type { IssueSummary, IssueDetail, LeaderRosterItem, CopilotResult } from "../types";
+import {
+  Newspaper, ExternalLink, Sparkles, Loader2, Database, FileText, PenLine,
+  Activity, Clock,
+} from "lucide-react";
+import type {
+  IssueSummary, IssueDetail, LeaderRosterItem, CopilotResult, IssueTimeline, TimelineEntry,
+} from "../types";
 import { useApi } from "../hooks/useApi";
 import { api, ApiError } from "../api/client";
 import { useCopilot } from "../copilot/context";
@@ -100,8 +105,70 @@ function ProjectionPanel({ issue, onGenerated }: { issue: IssueDetail; onGenerat
   );
 }
 
+// One typed marker on the issue timeline. Social signals are visibly walled as read-only
+// monitoring input — never an output/action path.
+function TimelineRow({ e }: { e: TimelineEntry }) {
+  const cfg: Record<string, { icon: typeof Newspaper; tint: string; label: string }> = {
+    development: { icon: Newspaper, tint: "text-muted-foreground", label: "development" },
+    brief: { icon: FileText, tint: "text-primary", label: "narrative brief" },
+    draft: { icon: PenLine, tint: "text-success", label: "draft" },
+    social_signal: { icon: Activity, tint: "text-warning", label: "social signal" },
+  };
+  const c = cfg[e.kind] ?? cfg.development;
+  const Icon = c.icon;
+  return (
+    <li className="relative border-l border-border pl-5 pb-4 last:pb-0">
+      <span className="absolute -left-[7px] top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-card ring-2 ring-border">
+        <Icon size={9} className={c.tint} />
+      </span>
+      <div className="flex items-center gap-2">
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{c.label}</span>
+        {e.kind === "social_signal" && (
+          <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[9px] font-medium uppercase text-warning">
+            read-only
+          </span>
+        )}
+        <span className="text-[10px] text-muted-foreground">{shortDate(e.ts)}</span>
+      </div>
+      <div className="text-[13px] font-medium text-foreground">{e.title}</div>
+      {e.summary && <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">{e.summary}</p>}
+      {typeof e.meta.source_url === "string" && (
+        <a href={e.meta.source_url} target="_blank" rel="noreferrer"
+          className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-primary hover:underline">
+          <ExternalLink size={11} /> {String(e.meta.publisher ?? "source")}
+        </a>
+      )}
+    </li>
+  );
+}
+
+function IssueTimelineView({ issueId }: { issueId: string }) {
+  const { data, loading } = useApi<IssueTimeline>(`/api/issues/${issueId}/timeline`, [issueId], { intervalMs: 30000 });
+  if (loading) return <Skeleton className="h-48 w-full rounded-lg" />;
+  if (!data) return null;
+  return (
+    <div>
+      <h3 className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <Clock size={13} /> Intelligence timeline
+        <span className="font-normal normal-case text-muted-foreground/70">
+          · {Object.entries(data.counts).map(([k, n]) => `${n} ${k}`).join(" · ") || "nothing yet"}
+        </span>
+      </h3>
+      {data.entries.length === 0 ? (
+        <Card className="p-4 text-center text-[13px] text-muted-foreground">
+          No intelligence on this issue yet.
+        </Card>
+      ) : (
+        <ul className="ml-1">
+          {data.entries.map((e) => <TimelineRow key={`${e.kind}:${e.ref_id}`} e={e} />)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function NewsWorkflowPage() {
-  const { data: issues, loading, error, reload } = useApi<IssueSummary[]>("/api/issues");
+  const { data: issues, loading, error, reload } = useApi<IssueSummary[]>("/api/issues", [], { intervalMs: 30000 });
   const [selected, setSelected] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
   const { setContext } = useCopilot();
@@ -187,34 +254,7 @@ export default function NewsWorkflowPage() {
               {issue ? <ProjectionPanel issue={issue} onGenerated={() => navigate("/drafts")} /> : <Skeleton className="h-48 w-full" />}
             </Card>
 
-            <div>
-              <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                <Newspaper size={13} /> Developments
-              </h3>
-              {issue && issue.developments.length === 0 && (
-                <Card className="p-4 text-center text-[13px] text-muted-foreground">No developments tagged to this issue yet.</Card>
-              )}
-              <ul className="space-y-2">
-                {issue?.developments.map((d) => (
-                  <li key={d.id} className="rounded-lg border border-border bg-card px-3 py-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-medium text-foreground">{d.title}</div>
-                        <div className="text-[11px] text-muted-foreground">
-                          {d.publisher} · {shortDate(d.published_at)}
-                        </div>
-                        {d.body && <p className="mt-1 text-[12px] italic text-muted-foreground">{d.body}</p>}
-                      </div>
-                      {d.source_url && (
-                        <a href={d.source_url} target="_blank" rel="noreferrer" className="shrink-0 text-muted-foreground hover:text-primary">
-                          <ExternalLink size={14} />
-                        </a>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {selected && <IssueTimelineView issueId={selected} />}
           </div>
         </div>
       )}
